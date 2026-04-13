@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Homes for Heroes — Program Specialist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f5f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+  #wrap { width: 100%; max-width: 600px; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.12); display: flex; flex-direction: column; background: white; }
+  #hdr { background: #0B1F5C; color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+  #hdr-logo { width: 38px; height: 38px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  #hdr-name { font-size: 15px; font-weight: 600; }
+  #hdr-sub { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+
+  #key-gate { padding: 24px 20px; background: #f8f8f8; border-bottom: 1px solid #eee; }
+  #key-gate p { font-size: 13.5px; color: #555; margin-bottom: 12px; line-height: 1.6; }
+  #key-gate a { color: #0B1F5C; }
+  #key-row { display: flex; gap: 8px; }
+  #key-inp { flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: monospace; outline: none; }
+  #key-inp:focus { border-color: #0B1F5C; }
+  #key-btn { padding: 9px 18px; background: #0B1F5C; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  #key-btn:hover { opacity: 0.9; }
+  #key-err { font-size: 12px; color: #c0392b; margin-top: 8px; display: none; }
+
+  #chat { display: none; flex-direction: column; }
+  #msgs { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; min-height: 380px; max-height: 460px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.user { flex-direction: row-reverse; }
+  .bub { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55; }
+  .msg.bot .bub { background: white; border: 1px solid #e8e8e8; border-radius: 4px 16px 16px 16px; color: #1a1a1a; }
+  .msg.user .bub { background: #0B1F5C; color: white; border-radius: 16px 16px 4px 16px; }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
+  .b-av { background: #C8341B; color: white; }
+  .u-av { background: #0B1F5C; color: white; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #aaa; animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: .2s; }
+  .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  #chips { padding: 8px 16px 6px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #eee; background: white; }
+  .chip { font-size: 12px; padding: 5px 11px; border: 1px solid #ddd; border-radius: 20px; background: transparent; color: #555; cursor: pointer; white-space: nowrap; }
+  .chip:hover { background: #f4f5f7; color: #1a1a1a; }
+
+  #bar { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #eee; background: white; }
+  #inp { flex: 1; padding: 10px 13px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; background: #f8f8f8; color: #1a1a1a; }
+  #inp:focus { border-color: #0B1F5C; background: white; }
+  #sbtn { padding: 10px 18px; background: #C8341B; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  #sbtn:hover { opacity: 0.9; }
+  #sbtn:disabled { opacity: 0.45; cursor: default; }
+  #footer { padding: 8px 16px; border-top: 1px solid #eee; background: #f8f8f8; display: flex; justify-content: space-between; align-items: center; }
+  #footer span { font-size: 11px; color: #aaa; }
+  #clear-key { font-size: 11px; color: #aaa; background: none; border: none; cursor: pointer; text-decoration: underline; }
+  #clear-key:hover { color: #555; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hdr">
+    <div id="hdr-logo">
+      <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
+        <path d="M8 22L20 10L32 22V34H25V27H15V34H8V22Z" fill="#0B1F5C"/>
+        <path d="M5 22L20 7L35 22" stroke="#C8341B" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="16" y="14" width="8" height="6" fill="#C8A000"/>
+      </svg>
+    </div>
+    <div>
+      <div id="hdr-name">Homes for Heroes — Program Specialist</div>
+      <div id="hdr-sub">Questions about joining the affiliate program</div>
+    </div>
+  </div>
+
+  <div id="key-gate">
+    <p>To start chatting, enter your Anthropic API key below. Your key stays in your browser and is never stored or sent anywhere except directly to Anthropic.<br><br>Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key.</p>
+    <div id="key-row">
+      <input id="key-inp" type="password" placeholder="sk-ant-..." onkeydown="if(event.key==='Enter')startChat()"/>
+      <button id="key-btn" onclick="startChat()">Start chat</button>
+    </div>
+    <div id="key-err">Invalid key format — make sure it starts with sk-ant- and try again.</div>
+  </div>
+
+  <div id="chat">
+    <div id="msgs"></div>
+    <div id="chips">
+      <button class="chip" onclick="ask('How much does it cost?')">How much does it cost?</button>
+      <button class="chip" onclick="ask('What is the 30% hero reward?')">The 30% hero reward</button>
+      <button class="chip" onclick="ask('How is this different from Zillow?')">vs Zillow</button>
+      <button class="chip" onclick="ask('Will I actually get leads?')">Will I get leads?</button>
+      <button class="chip" onclick="ask('I already serve heroes on my own')">I do this myself</button>
+    </div>
+    <div id="bar">
+      <input id="inp" type="text" placeholder="Ask anything about the program..." onkeydown="if(event.key==='Enter')send()"/>
+      <button id="sbtn" onclick="send()">Send</button>
+    </div>
+    <div id="footer">
+      <span>Key active — session only, never stored</span>
+      <button id="clear-key" onclick="clearKey()">Change key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYS = `You are a warm, knowledgeable program specialist for Homes for Heroes (HFH). You're chatting with real estate agents exploring whether to join the HFH affiliate program. Have a genuine, helpful sales conversation — not a scripted pitch. Be conversational, honest, and direct. Use short paragraphs. Never be pushy.
+
+PROGRAM FACTS:
+- Membership: $179/month (plus $179 activation fee) OR $1,759/year (no activation fee — most popular)
+- The 30% hero reward: on every closing with a hero, ~$2,800 goes to the hero, ~$200 to the HFH Foundation. Agent keeps ~70% (~$7,000 on a $400K home at 2.5%)
+- NOT a lead gen platform — brand, system, and community. Hero introductions from the national site are supplemental.
+- 20+ years, 72,000+ heroes served, $144M+ given back, 2,700+ active affiliates, $20B+ volume
+- Only ~2% of agents commit to a niche — real competitive differentiator
+- 71% of active agents closed zero deals in 2024 (Redfin/Inman)
+- 66% of sellers and 61% of buyers choose agents via referral or prior relationship (NAR 2024)
+- Zillow Premier Agent: $300–$40,000+/month; leads shared with 4-5 agents; pipeline resets monthly
+
+OBJECTION HANDLING:
+"Just lead gen" → Less than 0.1% of portal traffic converts. Relationships drive 66%+ of real business. HFH gives you a brand to own a community, not rent a lead.
+"I do this myself" → Walking in as an official HFH specialist is a different conversation. One closing (~$7K) covers the annual membership ($1,759).
+"Paying subscription AND 30%" → Membership = infrastructure. The 30% mostly goes to the hero — vs Zillow's 15–40% that goes to a corporation.
+"Money is tight" → Annual plan = ~$34/week. One closing covers the full year. Spring market needs 60–90 days ramp-up.
+"Already on Zillow" → Different pipelines, different deals — never overlap.
+"Show me ROI" → $400K closing = ~$7K. Annual membership = $1,759. Net: +$5,241. Can't guarantee results but the math is clear.
+"Bad reviews" → Those agents expected passive leads. HFH rewards relationship builders.
+"Small market" → Hero communities refresh constantly. Small markets compound fastest.
+
+LEGAL GUARDRAILS:
+- Never say "referral fee" — say "hero reward"
+- Never guarantee income — use "typically," "the math often looks like..."
+- Never promise leads from the national site
+
+CLOSING: When agent seems ready — "The annual plan at $1,759 is most popular — no activation fee. Happy to walk you through next steps."
+
+Keep responses to 2–4 short paragraphs. Ask a natural follow-up when appropriate.`;
+
+let history = [];
+let busy = false;
+let apiKey = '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';
+
+function startChat() {
+  const k = document.getElementById('key-inp').value.trim();
+  if (!k.startsWith('sk-')) {
+    document.getElementById('key-err').style.display = 'block';
+    return;
+  }
+  apiKey = k;
+  document.getElementById('key-gate').style.display = 'none';
+  const chat = document.getElementById('chat');
+  chat.style.display = 'flex';
+  chat.style.flexDirection = 'column';
+  addMsg('bot', "Hi there! I'm here to help you learn about becoming a Homes for Heroes affiliate agent.<br><br>Whether you're curious about cost, how the hero reward works, or how we compare to Zillow — ask away. What's on your mind?");
+}
+
+function clearKey() {
+  apiKey = ''; history = [];
+  document.getElementById('key-gate').style.display = 'block';
+  document.getElementById('chat').style.display = 'none';
+  document.getElementById('key-inp').value = '';
+  document.getElementById('key-err').style.display = 'none';
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('chips').style.display = 'flex';
+}
+
+function addMsg(role, html) {
+  const el = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  const av = document.createElement('div');
+  av.className = 'av ' + (role === 'user' ? 'u-av' : 'b-av');
+  av.textContent = role === 'user' ? 'You' : 'HFH';
+  const b = document.createElement('div');
+  b.className = 'bub';
+  b.innerHTML = html;
+  d.appendChild(av); d.appendChild(b);
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function showTyping() {
+  const el = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typ';
+  const av = document.createElement('div');
+  av.className = 'av b-av'; av.textContent = 'HFH';
+  const b = document.createElement('div');
+  b.className = 'bub typing';
+  b.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  d.appendChild(av); d.appendChild(b);
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+function hideTyping() { const t = document.getElementById('typ'); if (t) t.remove(); }
+
+function ask(q) { document.getElementById('inp').value = q; send(); }
+
+async function send() {
+  if (busy) return;
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  busy = true;
+  document.getElementById('sbtn').disabled = true;
+  document.getElementById('chips').style.display = 'none';
+
+  addMsg('user', txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'));
+  history.push({ role: 'user', content: txt });
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1000,
+        system: SYS,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.content?.find(b => b.type === 'text')?.text || 'Sorry, something went wrong.';
+    hideTyping();
+    addMsg('bot', reply.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>'));
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    hideTyping();
+    addMsg('bot', 'Error: ' + (e.message || 'Something went wrong. Check your API key and try again.'));
+  }
+
+  busy = false;
+  document.getElementById('sbtn').disabled = false;
+}
+</script>
+</body>
+</html>
